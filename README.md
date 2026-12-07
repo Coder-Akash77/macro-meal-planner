@@ -179,7 +179,15 @@ Check `http://localhost:5000/api/health` and `http://localhost:5000/api/db/statu
 
 ### 2. Start the frontend locally
 
-Open `frontend/index.html` with VS Code Live Server. The frontend uses `http://localhost:5000` for local hosts and the backend URL configured in `frontend/scripts/config.js` otherwise.
+In a separate terminal, start the Vite frontend:
+
+```bash
+cd frontend
+npm install
+npm run dev
+```
+
+Open the URL Vite prints (usually `http://localhost:5173/`) to view the landing page. Open `/app` on that URL to use the app login. Do not use VS Code Live Server's **Go Live** for this Vite/React frontend; it does not compile the React entry point. The frontend uses `http://localhost:5000` for local hosts and the backend URL configured in `frontend/scripts/config.js` otherwise.
 
 ### 3. Deploy separate Render services
 
