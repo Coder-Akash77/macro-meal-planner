@@ -33,7 +33,7 @@ function LandingPage() {
             <div><span>🌿</span><small>Fiber</small><strong>28</strong><small>g</small></div>
           </div>
           <div className="preview-bottom">
-            <div className="meal-preview"><h3>Today's Meal</h3><div className="food-image">🥗</div><strong>Balanced Meal</strong><p>Protein • Carbs • Vegetables</p></div>
+            <div className="meal-preview"><h3>Today's Meal</h3><div className="food-image"><div className="meal-3d-scene" role="img" aria-label="A 3D balanced meal with chicken, rice, broccoli, and tomato"><div className="meal-3d-plate"><span className="meal-3d-rice" /><span className="meal-3d-protein" /><span className="meal-3d-greens" /><span className="meal-3d-tomato" /></div></div></div><strong>Balanced Meal</strong><p>Protein • Carbs • Vegetables</p></div>
             <div className="match-preview"><h3>Match Score</h3><div className="score-circle"><strong>92%</strong></div><p>Great Match! 🎉</p></div>
           </div>
         </div>
