@@ -1285,6 +1285,168 @@ button[type="submit"]:active {
   transform: translateY(-2px);
 }
 
+.food-model {
+  height: 78px;
+  margin: -4px -4px 12px;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  border-radius: 7px;
+  perspective: 260px;
+  background: radial-gradient(ellipse at 50% 70%, #e4f2e7, #f5faf6 70%);
+}
+
+.food-model-shape {
+  position: relative;
+  width: 57px;
+  height: 35px;
+  display: block;
+  border-radius: 48% 52% 43% 57%;
+  background: linear-gradient(145deg, #edc69c, #b8794b);
+  box-shadow: 0 10px 8px rgba(48, 61, 43, .22), inset 0 3px 5px rgba(255, 255, 255, .7);
+  transform: rotateX(52deg) rotateZ(-20deg);
+  transform-style: preserve-3d;
+}
+
+.food-model-shape::before,
+.food-model-shape::after,
+.food-model-shape i {
+  position: absolute;
+  display: block;
+  content: "";
+}
+
+.food-model-shape::before {
+  width: 14px;
+  height: 10px;
+  top: -5px;
+  left: 8px;
+  border-radius: 50%;
+  background: rgba(255, 244, 216, .85);
+  transform: translateZ(5px);
+}
+
+.food-model-shape::after {
+  width: 12px;
+  height: 8px;
+  right: 6px;
+  bottom: 4px;
+  border-radius: 50%;
+  background: rgba(99, 58, 38, .2);
+}
+
+.food-model-shape i {
+  width: 26px;
+  height: 18px;
+  top: 8px;
+  left: 16px;
+  border-radius: 50%;
+  background: rgba(255, 227, 189, .28);
+}
+
+.food-model--egg .food-model-shape {
+  width: 38px;
+  height: 48px;
+  border-radius: 50%;
+  background: linear-gradient(145deg, #fffef7, #e5dbc6);
+}
+
+.food-model--egg .food-model-shape i {
+  width: 19px;
+  height: 18px;
+  top: 15px;
+  left: 10px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #ffdc7a, #e99e2a);
+}
+
+.food-model--fish .food-model-shape {
+  width: 68px;
+  height: 31px;
+  border-radius: 50% 46% 40% 54%;
+  background: repeating-linear-gradient(110deg, transparent 0 13px, rgba(255, 225, 203, .72) 14px 16px), linear-gradient(145deg, #f29b77, #c95845);
+}
+
+.food-model--fish .food-model-shape i {
+  display: none;
+}
+
+.food-model--avocado .food-model-shape {
+  width: 42px;
+  height: 52px;
+  border-radius: 52% 48% 58% 42%;
+  background: radial-gradient(ellipse at 50% 55%, #c5d989 0 24%, transparent 26%), linear-gradient(145deg, #8cb85c, #3f7842);
+}
+
+.food-model--avocado .food-model-shape i {
+  width: 13px;
+  height: 15px;
+  top: 20px;
+  left: 15px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #b97943, #704322);
+}
+
+.food-model--fat .food-model-shape {
+  width: 38px;
+  height: 48px;
+  border-radius: 50% 50% 48% 48%;
+  background: linear-gradient(145deg, #ffe58d, #d9a42e);
+  box-shadow: 0 10px 8px rgba(48, 61, 43, .2), inset 0 3px 6px rgba(255, 255, 255, .75);
+}
+
+.food-model--fat .food-model-shape i {
+  width: 14px;
+  height: 14px;
+  top: 13px;
+  left: 12px;
+  border-radius: 50%;
+  background: rgba(255, 248, 219, .55);
+}
+
+.food-model--vegetable .food-model-shape {
+  width: 53px;
+  height: 43px;
+  border-radius: 48%;
+  background: radial-gradient(circle at 22% 30%, #85c85a 0 18%, transparent 20%), radial-gradient(circle at 54% 19%, #489b3e 0 23%, transparent 25%), radial-gradient(circle at 78% 39%, #73b64c 0 21%, transparent 23%), radial-gradient(circle at 45% 58%, #358344 0 27%, transparent 29%), radial-gradient(circle at 72% 77%, #71b34a 0 19%, transparent 21%);
+  box-shadow: 0 8px 7px rgba(44, 91, 43, .2);
+}
+
+.food-model--vegetable .food-model-shape::before,
+.food-model--vegetable .food-model-shape::after,
+.food-model--vegetable .food-model-shape i {
+  display: none;
+}
+
+.food-model--carbs .food-model-shape {
+  width: 48px;
+  height: 37px;
+  border-radius: 48%;
+  background: radial-gradient(ellipse at 30% 34%, #fffdf4 0 13%, transparent 15%), radial-gradient(ellipse at 63% 28%, #fffdf4 0 13%, transparent 15%), radial-gradient(ellipse at 45% 62%, #e8dcc0 0 14%, transparent 16%), #f5edda;
+}
+
+.food-model--dairy .food-model-shape {
+  width: 42px;
+  height: 44px;
+  border-radius: 9px 9px 15px 15px;
+  background: linear-gradient(90deg, #e3eaf0, #fff 42%, #c9d7e1);
+  transform: rotateX(12deg) rotateZ(-8deg);
+}
+
+.food-model--dairy .food-model-shape::before {
+  width: 42px;
+  height: 8px;
+  left: 0;
+  top: -3px;
+  border-radius: 4px;
+  background: #8bc878;
+}
+
+.food-model--dairy .food-model-shape::after,
+.food-model--dairy .food-model-shape i {
+  display: none;
+}
+
 .food-item:focus-within {
   outline: 2px solid var(--primary);
   outline-offset: 2px;

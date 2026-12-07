@@ -60,6 +60,16 @@ function displayFoods(foods) {
     foods.forEach(function (food) {
         const foodItem = document.createElement("div");
         foodItem.classList.add("food-item");
+        const foodName = food.name.toLowerCase();
+        const modelType = /egg/.test(foodName) ? "egg"
+            : /salmon|tuna|fish/.test(foodName) ? "fish"
+            : /avocado/.test(foodName) ? "avocado"
+            : /broccoli|spinach|lettuce|pepper|tomato/.test(foodName) ? "vegetable"
+            : food.category === "Protein" ? "protein"
+            : food.category === "Carbs" ? "carbs"
+            : food.category === "Dairy" ? "dairy"
+            : food.category === "Fat" ? "fat"
+            : "vegetable";
 
         const proteinCalories = Number(food.proteinPer100g) * 4;
         const carbsCalories = Number(food.carbsPer100g) * 4;
@@ -73,6 +83,7 @@ function displayFoods(foods) {
         const fiberShare = (fiberGrams * 2 / totalMacroAmount) * 100;
 
         foodItem.innerHTML = `
+            <div class="food-model food-model--${modelType}" aria-hidden="true"><span class="food-model-shape"><i></i></span></div>
             <div class="food-item-topline">
                 <span class="food-category">${food.category}</span>
                 <span class="food-diet ${food.dietType === "veg" ? "food-diet-veg" : "food-diet-non-veg"}">

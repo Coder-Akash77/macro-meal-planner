@@ -277,8 +277,83 @@ a {
 
     background: #eff8eb;
     border-radius: 10px;
+    overflow: hidden;
+}
 
-    font-size: 65px;
+.meal-3d-scene {
+    width: 100%;
+    height: 100%;
+    display: grid;
+    place-items: center;
+    perspective: 500px;
+}
+
+.meal-3d-plate {
+    position: relative;
+    width: 148px;
+    height: 148px;
+    border: 8px solid #fff;
+    border-radius: 50%;
+    background: radial-gradient(circle, #f8fbf7 0 61%, #e1e9e1 62% 66%, #fff 67%);
+    box-shadow: 0 10px 18px rgba(28, 54, 38, .2), inset 0 2px 4px rgba(40, 70, 48, .1);
+    transform: rotateX(57deg) rotateZ(-32deg);
+    transform-style: preserve-3d;
+    animation: meal-plate-float 4s ease-in-out infinite;
+}
+
+.meal-3d-plate span {
+    position: absolute;
+    display: block;
+    transform-style: preserve-3d;
+}
+
+.meal-3d-rice {
+    width: 48px;
+    height: 43px;
+    left: 18px;
+    top: 26px;
+    border-radius: 48%;
+    background: radial-gradient(ellipse at 38% 30%, #fffdf2 0 14%, transparent 16%), radial-gradient(ellipse at 67% 46%, #fffdf2 0 13%, transparent 15%), radial-gradient(ellipse at 42% 70%, #eee4c9 0 16%, transparent 18%), #f5eedb;
+    box-shadow: 0 7px 5px rgba(79, 67, 42, .2), inset 0 3px 4px #fff;
+    transform: translateZ(10px);
+}
+
+.meal-3d-protein {
+    width: 61px;
+    height: 37px;
+    right: 18px;
+    top: 27px;
+    border-radius: 54% 46% 48% 52%;
+    background: repeating-linear-gradient(112deg, transparent 0 11px, rgba(91, 48, 25, .48) 12px 14px, transparent 15px 21px), linear-gradient(145deg, #f4c18b, #b96132 75%);
+    box-shadow: 0 8px 6px rgba(83, 47, 28, .27), inset 0 3px 4px rgba(255, 234, 195, .8);
+    transform: translateZ(14px) rotateZ(-12deg);
+}
+
+.meal-3d-greens {
+    width: 48px;
+    height: 42px;
+    left: 28px;
+    bottom: 22px;
+    border-radius: 50%;
+    background: radial-gradient(circle at 22% 30%, #70b849 0 18%, transparent 20%), radial-gradient(circle at 54% 19%, #398e36 0 23%, transparent 25%), radial-gradient(circle at 78% 39%, #58a43c 0 21%, transparent 23%), radial-gradient(circle at 45% 58%, #277b36 0 27%, transparent 29%), radial-gradient(circle at 72% 77%, #69aa45 0 19%, transparent 21%);
+    filter: drop-shadow(0 7px 4px rgba(34, 86, 40, .25));
+    transform: translateZ(12px);
+}
+
+.meal-3d-tomato {
+    width: 24px;
+    height: 24px;
+    right: 34px;
+    bottom: 27px;
+    border-radius: 50%;
+    background: radial-gradient(circle at 33% 27%, #ffb199 0 8%, transparent 10%), radial-gradient(circle at 42% 35%, #ef644c, #b93227 74%);
+    box-shadow: 0 5px 4px rgba(91, 39, 32, .25);
+    transform: translateZ(13px);
+}
+
+@keyframes meal-plate-float {
+    0%, 100% { translate: 0 0; }
+    50% { translate: 0 -4px; }
 }
 
 .meal-preview strong {
@@ -647,6 +722,12 @@ footer {
 
     .hero h1 {
         font-size: 42px;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        .meal-3d-plate {
+            animation: none;
+        }
     }
 
     .macro-grid {
