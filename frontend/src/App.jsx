@@ -113,7 +113,7 @@ function AppPage() {
       "/scripts/food-database.js?v=12", "/scripts/nutrition.js?v=12", "/scripts/meal-planner.js?v=12",
       "/scripts/meal-tracking.js?v=12", "/scripts/food-data.js?v=12", "/scripts/auth.js?v=12",
       "/scripts/admin.js?v=12", "/scripts/meal-planner-events.js?v=12",
-      "/scripts/calorie-calculator.js?v=12", "/scripts/app-init.js?v=12"
+      "/scripts/calorie-calculator.js?v=12", "/scripts/app-init.js?v=13"
     ];
     (async () => { for (const src of scripts) await loadScript(src); })()
       .catch((error) => console.error(error));

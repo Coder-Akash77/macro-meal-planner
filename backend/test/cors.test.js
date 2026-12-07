@@ -37,8 +37,13 @@ test('allows the production origin when the configured origin is local', async (
   assert.deepEqual(await response.json(), { status: 'ok' });
 });
 
-test('allows both local development origins', async () => {
-  for (const origin of ['http://localhost:5500', 'http://127.0.0.1:5500']) {
+test('allows Live Server and Vite local development origins', async () => {
+  for (const origin of [
+    'http://localhost:5500',
+    'http://127.0.0.1:5500',
+    'http://localhost:5173',
+    'http://127.0.0.1:5173',
+  ]) {
     const response = await fetch(`${baseUrl}/api/test`, { headers: { Origin: origin } });
     assert.equal(response.headers.get('access-control-allow-origin'), origin);
   }
