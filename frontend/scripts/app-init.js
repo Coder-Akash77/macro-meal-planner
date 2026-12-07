@@ -28,8 +28,26 @@ foodListContainer.addEventListener("click", function (event) {
 
 document.getElementById("logout-btn").addEventListener("click", function () {
     localStorage.removeItem(LOGIN_KEY);
+    localStorage.removeItem(TOKEN_KEY);
+    favoritesCache = [];
+    dailyLogCache = [];
+    selectedRole = "user";
+
+    document.querySelectorAll(".app-shell").forEach(function (element) {
+        element.classList.remove("visible");
+    });
+    document.getElementById("login-page").classList.remove("hidden");
+
     document.getElementById("signup-view").style.display = "none";
     document.getElementById("login-view").style.display = "block";
+    roleOptions.forEach(function (option) {
+        option.classList.toggle("active", option.dataset.role === "user");
+    });
+    selectedRoleLabel.textContent = "User";
+    showSignupBtn.style.display = "inline";
+    loginForm.reset();
     signupForm.reset();
-    window.location.href = "index.html";
+    loginError.textContent = "";
+    signupError.textContent = "";
+    window.history.replaceState(null, "", window.location.pathname);
 });
