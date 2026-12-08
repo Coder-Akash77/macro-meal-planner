@@ -43,6 +43,8 @@ test('allows Live Server and Vite local development origins', async () => {
     'http://127.0.0.1:5500',
     'http://localhost:5173',
     'http://127.0.0.1:5173',
+    'http://localhost:5174',
+    'http://127.0.0.1:5175',
   ]) {
     const response = await fetch(`${baseUrl}/api/test`, { headers: { Origin: origin } });
     assert.equal(response.headers.get('access-control-allow-origin'), origin);

@@ -10,6 +10,10 @@ function normalizeOrigin(origin) {
   return origin.trim().replace(/\/+$/, '');
 }
 
+function isLocalDevelopmentOrigin(origin) {
+  return /^http:\/\/(?:localhost|127\.0\.0\.1)(?::\d+)?$/.test(normalizeOrigin(origin));
+}
+
 function createCorsOptions(env = process.env) {
   const configuredOrigins = (env.FRONTEND_ORIGIN || PRODUCTION_FRONTEND_ORIGIN)
     .split(',')
@@ -23,7 +27,7 @@ function createCorsOptions(env = process.env) {
 
   return {
     origin(origin, callback) {
-      callback(null, !origin || allowedOrigins.has(normalizeOrigin(origin)));
+      callback(null, !origin || allowedOrigins.has(normalizeOrigin(origin)) || isLocalDevelopmentOrigin(origin));
     },
     methods: ['GET', 'HEAD', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
     allowedHeaders: ['Content-Type', 'Authorization'],
