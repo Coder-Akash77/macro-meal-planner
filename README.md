@@ -208,11 +208,11 @@ Open the URL Vite prints (usually `http://localhost:5173/`) to view the landing 
 
 ### 3. Deploy separate Render services
 
-Create two services from this repository:
+The root `render.yaml` defines both services on branch `08-12-26`. Sync it as a Render Blueprint, or apply the settings below to the existing services in the dashboard. For services created before the folder reorganization, change the previous `backend` and `frontend` root directories to `CE2` and `FE`.
 
 **Backend Web Service**
 - Root Directory: `CE2`
-- Build Command: `npm install`
+- Build Command: `npm ci --omit=dev`
 - Start Command: `npm start`
 - Health Check Path: `/api/health`
 - Environment variables: `FRONTEND_ORIGIN=https://macro-meal-planner-3.onrender.com`, `MONGODB_URI`, and `JWT_SECRET`. Add `USDA_API_KEY` if USDA search is used.
@@ -223,9 +223,7 @@ Create two services from this repository:
 - Publish Directory: `dist`
 - Rewrite `/*` to `/index.html` for direct visits to React routes.
 
-The frontend Static Site URL is `https://macro-meal-planner-3.onrender.com`.
-
-The frontend backend URL is set in `FE/src/storage.js` to `https://macro-meal-planner-2.onrender.com`. Set VITE_API_BASE_URL in the frontend build environment to override the API origin. No secrets belong in frontend configuration.
+Use the actual public service URLs shown in Render. Set `VITE_API_BASE_URL` on the frontend to the backend origin (without `/api`), and `FRONTEND_ORIGIN` on the backend to the frontend origin. Rebuild the static site after changing its API origin because Vite embeds this value at build time.
 
 The backend service is API-only: its root URL returns service information, and `/api/health` is the health check. Open the Render Static Site URL to use the website; do not expect the backend URL to serve the frontend.
 
