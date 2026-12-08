@@ -1,0 +1,32 @@
+services:
+  - type: web
+    name: macro-meal-planner
+    runtime: node
+    plan: free
+    branch: 08-12-26
+    rootDir: CE2
+    buildCommand: npm ci --omit=dev
+    startCommand: npm start
+    healthCheckPath: /api/health
+    envVars:
+      - key: MONGODB_URI
+        sync: false
+      - key: JWT_SECRET
+        sync: false
+      - key: FRONTEND_ORIGIN
+        sync: false
+
+  - type: web
+    name: macro-meal-planner-3
+    runtime: static
+    branch: 08-12-26
+    rootDir: FE
+    buildCommand: npm ci && npm run build
+    staticPublishPath: ./dist
+    routes:
+      - type: rewrite
+        source: /*
+        destination: /index.html
+    envVars:
+      - key: VITE_API_BASE_URL
+        sync: false

@@ -209,6 +209,28 @@ a {
     margin-bottom: 18px;
 }
 
+.plate-heading, .plate-caption {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: .7rem;
+    flex-wrap: wrap;
+}
+.plate-heading h2 { font-size: 1.3rem; letter-spacing: -.04em; }
+.plate-heading span { color: #326748; font-size: .8rem; font-weight: 600; }
+.plate-caption { margin: 12px 0 18px; padding-bottom: 18px; border-bottom: 1px solid #e7ece8; }
+.plate-caption span { font-size: .76rem; color: #627369; }
+.meal-stage {
+    position: relative;
+    margin-top: 12px;
+    height: clamp(215px, 19vw, 285px);
+    border-radius: 14px;
+    overflow: hidden;
+    background: radial-gradient(ellipse at 51% 61%, #9cae8e 0, #cddbc3 31%, #e6ecd9 62%, #f3eedc);
+}
+.meal-viewport, .meal-canvas { position: absolute; inset: 0; }
+
+
 .macro-grid {
     display: grid;
     grid-template-columns: repeat(5, 1fr);
@@ -298,7 +320,6 @@ a {
     box-shadow: 0 10px 18px rgba(28, 54, 38, .2), inset 0 2px 4px rgba(40, 70, 48, .1);
     transform: rotateX(57deg) rotateZ(-32deg);
     transform-style: preserve-3d;
-    animation: meal-plate-float 4s ease-in-out infinite;
 }
 
 .meal-3d-plate span {
@@ -762,4 +783,27 @@ footer {
     footer {
         grid-template-columns: 1fr;
     }
+}
+
+/* Animate only the entrance portion of each element's scroll timeline. */
+@supports (animation-timeline: view()) {
+    @media (prefers-reduced-motion: no-preference) {
+        .feature-card, .step, .why-text, .stat, .cta {
+            animation: landing-enter linear both;
+            animation-timeline: view();
+            animation-range: entry 0% entry 85%;
+        }
+        .feature-card:nth-child(even), .step:nth-child(2) {
+            animation-range: entry 5% entry 100%;
+        }
+    }
+}
+
+@keyframes landing-enter {
+    from { opacity: .35; translate: 0 22px; }
+    to { opacity: 1; translate: 0 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
 }
