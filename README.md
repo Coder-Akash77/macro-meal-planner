@@ -54,7 +54,7 @@ That single design decision turned this from a basic calculator into a genuine *
 Users choose their workspace — **User** or **Admin** — before entering the planner. This keeps the day-to-day experience simple while still supporting admin tooling inside the same project.
 
 <p align="center">
-  <img src="frontend/assets/Screenshot 2026-08-25 163926.png" alt="Login screen" width="800"/>
+  <img src="CE1/frontend/assets/Screenshot 2026-08-25 163926.png" alt="Login screen" width="800"/>
 </p>
 
 ---
@@ -64,7 +64,7 @@ Users choose their workspace — **User** or **Admin** — before entering the p
 A quick snapshot of what the app offers — database size, match tolerance, and the core search approach — right on the homepage.
 
 <p align="center">
-  <img src="frontend/assets/Screenshot 2026-08-25 163938.png" alt="Landing page" width="800"/>
+  <img src="CE1/frontend/assets/Screenshot 2026-08-25 163938.png" alt="Landing page" width="800"/>
 </p>
 
 ---
@@ -74,7 +74,7 @@ A quick snapshot of what the app offers — database size, match tolerance, and 
 Body metrics and a goal go in; a daily calorie and macro starting point comes out — the foundation the meal planner builds on.
 
 <p align="center">
-  <img src="frontend/assets/Screenshot 2026-08-25 163948.png" alt="Calorie calculator" width="800"/>
+  <img src="CE1/frontend/assets/Screenshot 2026-08-25 163948.png" alt="Calorie calculator" width="800"/>
 </p>
 
 **Supported goals:** Fat loss · Muscle build · Maintenance · Weight gain
@@ -87,7 +87,7 @@ Body metrics and a goal go in; a daily calorie and macro starting point comes ou
 A clean, dashboard-style browser for all 190 foods — searchable, filterable by diet and category, with an at-a-glance nutrition snapshot.
 
 <p align="center">
-  <img src="frontend/assets/Screenshot 2026-08-25 163958.png" alt="Food database" width="800"/>
+  <img src="CE1/frontend/assets/Screenshot 2026-08-25 163958.png" alt="Food database" width="800"/>
 </p>
 
 ---
@@ -131,7 +131,7 @@ Suggested meals can be customized independently. Food quantities use grams, matc
 |---|---|
 | Structure | HTML5 |
 | Styling | CSS3, Google Fonts |
-| Logic | Vanilla JavaScript |
+| Frontend | Vanilla JavaScript (CE1), React and Vite (FE) |
 | Data | JSON (`data/foods.json`) |
 | Frontend persistence | `localStorage` for UI preferences and admin-only demo data; MongoDB Atlas for authenticated account data |
 | Backend | Node.js, Express, Mongoose |
@@ -151,9 +151,13 @@ The meal-planning algorithm and built-in food catalog run in the browser. Accoun
 - MongoDB Atlas database/connection URI
 - VS Code Live Server extension (or another static frontend server)
 
+### Run CE1 independently
+
+CE1 contains the frontend and backend from commit e592b3f, the parent of the first React setup commit. In CE1/backend, install dependencies with npm ci, copy .env.example to .env, and configure your database URI, JWT secret and USDA key. Run npm start. Serve CE1/frontend on localhost port 5500 (for example, from that folder run python -m http.server 5500). Open http://localhost:5500/. CE1 and CE2 both default to API port 5000, so run one API at a time.
+
 ### 1. Configure the backend
 
-Open a terminal in `backend/` and install dependencies:
+Open a terminal in `CE2/` and install dependencies:
 
 ```bash
 npm install
@@ -177,37 +181,51 @@ npm run dev
 
 Check `http://localhost:5000/api/health` and `http://localhost:5000/api/db/status`.
 
+| CE2 endpoint | Methods | Access |
+|---|---|---|
+| `/`, `/api/health`, `/api/db/status` | GET | Public |
+| `/api/auth/register`, `/api/auth/login` | POST | Public |
+| `/api/auth/me` | GET | Bearer token |
+| `/api/foods/search?q=rice` | GET | Public, requires a server-side USDA key |
+| `/api/meals` | GET, POST | Bearer token |
+| `/api/meals/:id` | GET, PUT, DELETE | Meal owner |
+| `/api/favorites` | GET, POST | Bearer token |
+| `/api/favorites/:id` | DELETE | Favorite owner |
+| `/api/daily-logs` | POST, GET with optional `?date=YYYY-MM-DD` | Bearer token |
+| `/api/daily-logs/:id` | DELETE | Log owner |
+
 ### 2. Start the frontend locally
 
 In a separate terminal, start the Vite frontend:
 
 ```bash
-cd frontend
+cd FE
 npm install
 npm run dev
 ```
 
-Open the URL Vite prints (usually `http://localhost:5173/`) to view the landing page. Open `/app` on that URL to use the app login. Do not use VS Code Live Server's **Go Live** for this Vite/React frontend; it does not compile the React entry point. The frontend uses `http://localhost:5000` for local hosts and the backend URL configured in `frontend/scripts/config.js` otherwise.
+Open the URL Vite prints (usually `http://localhost:5173/`) to view the landing page. Open `/app` on that URL to use the app login. Do not use VS Code Live Server's **Go Live** for this Vite/React frontend; it does not compile the React entry point. The frontend uses `http://127.0.0.1:5000` for local hosts and the backend URL configured in `FE/src/storage.js` otherwise.
 
 ### 3. Deploy separate Render services
 
 Create two services from this repository:
 
 **Backend Web Service**
-- Root Directory: `backend`
+- Root Directory: `CE2`
 - Build Command: `npm install`
 - Start Command: `npm start`
 - Health Check Path: `/api/health`
 - Environment variables: `FRONTEND_ORIGIN=https://macro-meal-planner-3.onrender.com`, `MONGODB_URI`, and `JWT_SECRET`. Add `USDA_API_KEY` if USDA search is used.
 
 **Frontend Static Site**
-- Root Directory: `frontend`
-- Build Command: leave blank
-- Publish Directory: `.`
+- Root Directory: `FE`
+- Build Command: `npm ci && npm run build`
+- Publish Directory: `dist`
+- Rewrite `/*` to `/index.html` for direct visits to React routes.
 
 The frontend Static Site URL is `https://macro-meal-planner-3.onrender.com`.
 
-The frontend backend URL is set in `frontend/scripts/config.js` to `https://macro-meal-planner-2.onrender.com`. If Render assigns a different URL to the backend service, update that value and redeploy the Static Site. No secrets belong in frontend configuration.
+The frontend backend URL is set in `FE/src/storage.js` to `https://macro-meal-planner-2.onrender.com`. Set VITE_API_BASE_URL in the frontend build environment to override the API origin. No secrets belong in frontend configuration.
 
 The backend service is API-only: its root URL returns service information, and `/api/health` is the health check. Open the Render Static Site URL to use the website; do not expect the backend URL to serve the frontend.
 
@@ -217,7 +235,7 @@ The backend service is API-only: its root URL returns service information, and `
 2. Generate meal suggestions and save one to Favorites.
 3. Log a meal to Today's Log.
 4. Refresh the page and verify both still appear.
-5. In MongoDB Atlas, check the `favorites` and `loggedmeals` collections, as well as `users` and `meals`.
+5. In MongoDB, check the `users`, `favorites`, and `loggedmeals` collections. The separate meal CRUD API writes to `meals`.
 6. Remove a favorite/logged meal and verify the corresponding document is deleted.
 7. Log out and verify protected API requests are rejected without a valid token.
 
@@ -236,21 +254,21 @@ This remains a frontend demo/admin workspace. Real user registration and login u
 
 ```text
 MacroMeal/
-├── frontend/
-│   ├── index.html
-│   ├── app.html
-│   ├── scripts/
-│   ├── style.css
-│   ├── landing.css
-│   ├── data/foods.json
-│   └── assets/
-└── backend/
-    ├── server.js
-    ├── models/       # User, Meal, Favorite, LoggedMeal
-    ├── controllers/  # Auth, food search, meals, favorites, daily logs
-    ├── routes/
-    ├── middleware/   # JWT authentication
-    └── services/     # USDA API integration
+├── CE1/                  # Last vanilla version, from e592b3f
+│   ├── frontend/         # Landing page, app.html, scripts, styles and catalog
+│   └── backend/          # Matching storage API and tests
+├── CE2/                  # Current Express API
+│   ├── server.js
+│   ├── controllers/
+│   ├── middleware/
+│   ├── models/
+│   ├── routes/
+│   ├── services/
+│   └── test/
+└── FE/                   # Current React frontend
+    ├── src/
+    ├── public/assets/
+    └── data/foods.json
 ```
 
 ---
