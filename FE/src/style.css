@@ -40,7 +40,7 @@ body {
 .login-page {
   min-height: 100vh;
   display: grid;
-  place-items: center;
+  place-items: safe center;
   padding: 24px;
   background: radial-gradient(circle at top right, #d9f5e4 0, transparent 38%), var(--bg);
 }
