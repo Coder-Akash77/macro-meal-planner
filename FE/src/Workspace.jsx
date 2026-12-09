@@ -1,5 +1,6 @@
-import "./style.css";
-import { useEffect, useState } from "react";
+import "./app.css";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { animate, stagger } from "animejs";
 import catalog from "../data/foods.json";
 import { readStored } from "./storage";
 import Login from "./Login";
@@ -9,11 +10,23 @@ import Planner from "./Planner";
 import FoodDatabase from "./FoodDatabase";
 import { SavedMeals } from "./Meals";
 import useTracking from "./useTracking";
+import { PageHead, useReducedMotion } from "./ui";
 
-const labels = { home: "Home", calculator: "Calorie Calculator", planner: "Meal Planner", database: "Food Database", admin: "Admin", favorites: "Favorites", log: "Daily Log", profile: "Profile" };
+const labels = { home: "Today", calculator: "Calculator", planner: "Planner", database: "Foods", admin: "Admin", favorites: "Favourites", log: "Log", profile: "Profile" };
 const customKey = "macro-meal-custom-foods";
 const deletedKey = "macro-meal-deleted-food-ids";
 const today = () => new Date().toISOString().slice(0, 10);
+
+function Toast({ message }) {
+  const [shown, setShown] = useState(message);
+  useEffect(() => {
+    if (!message) return;
+    setShown(message);
+    const timer = setTimeout(() => setShown(""), 4200);
+    return () => clearTimeout(timer);
+  }, [message]);
+  return <p role="status" className={"toast" + (shown ? " on" : "")}>{shown}</p>;
+}
 
 function Dashboard({ session, logout }) {
   const isAdmin = session.role === "admin";
@@ -27,35 +40,62 @@ function Dashboard({ session, logout }) {
   const [custom, setCustom] = useState(() => readStored(customKey, []));
   const [deleted, setDeleted] = useState(() => readStored(deletedKey, []).map(String));
   const foods = catalog.filter(food => !deleted.includes(String(food.id))).concat(custom);
+  const page = useRef(null);
+  const reduced = useReducedMotion();
+
   useEffect(() => {
     const sync = () => setTab(currentTab());
     window.addEventListener("hashchange", sync);
     const timer = setInterval(() => setDate(today()), 15000);
     return () => { window.removeEventListener("hashchange", sync); clearInterval(timer); };
   }, [isAdmin]);
+
+  // Each tab's blocks rise in, one after another.
+  useLayoutEffect(() => {
+    scrollTo(0, 0);
+    if (reduced) return;
+    const blocks = page.current.querySelectorAll(":scope > .tabwrap:not([hidden]) > *, :scope > :not(.tabwrap)");
+    animate(blocks, { opacity: [0, 1], y: [14, 0], duration: 650, delay: stagger(70), ease: "outQuart" });
+  }, [tab]);
+
   function storeCustom(list) {
     localStorage.setItem(customKey, JSON.stringify(list)); setCustom(list);
   }
   function storeDeleted(list) {
     localStorage.setItem(deletedKey, JSON.stringify(list)); setDeleted(list);
   }
-  return <><nav className="navbar"><a href="#home" className="nav-logo"><img src="/assets/macromeal-logo-clean.png" alt="MacroMeal home" /></a>
-    <div className="nav-tabs">{Object.entries(labels).filter(([key]) => key !== "admin" || isAdmin).map(([key,label]) =>
-      <a key={key} href={"#" + key} className={"nav-tab " + (tab === key ? "active" : "")} aria-current={tab === key ? "page" : undefined}>{label}</a>)}</div></nav>
-    <main>{tracking.message && <p role="status">{tracking.message}</p>}
-      {tab === "home" && <Home count={foods.length} />}
-      <div hidden={tab !== "calculator"}><Calculator foods={foods} /></div>
-      <div hidden={tab !== "planner"}><Planner foods={foods} save={tracking.change} busy={tracking.busy} /></div>
+  const name = session.username || "there";
+  return <div className="mx">
+    <header className="topbar">
+      <a href="/" className="word">MacroMeal</a>
+      <nav className="tabs" aria-label="Workspace">{Object.entries(labels).filter(([key]) => key !== "admin" || isAdmin).map(([key, label]) =>
+        <a key={key} href={"#" + key} className={tab === key ? "on" : ""} aria-current={tab === key ? "page" : undefined}>{label}</a>)}</nav>
+      <button className="btn-text who" onClick={logout}>{name} · Log out</button>
+    </header>
+    <main className="page" ref={page}>
+      {tab === "home" && <Home name={name} count={foods.length} logs={tracking.logs} favorites={tracking.favorites} />}
+      <div className="tabwrap" hidden={tab !== "calculator"}><Calculator foods={foods} /></div>
+      <div className="tabwrap" hidden={tab !== "planner"}><Planner foods={foods} save={tracking.change} busy={tracking.busy} /></div>
       {(tab === "database" || (tab === "admin" && isAdmin)) && <FoodDatabase key={tab} foods={foods} manage={tab === "admin"}
         add={food => storeCustom([...custom, food])} remove={food => custom.some(f => f.id === food.id)
           ? storeCustom(custom.filter(f => f.id !== food.id)) : storeDeleted([...deleted, String(food.id)])}
         restore={() => { storeCustom([]); storeDeleted([]); }} />}
       {(tab === "favorites" || tab === "log") && <SavedMeals meals={tab === "log" ? tracking.logs : tracking.favorites}
         log={tab === "log"} busy={tracking.busy} remove={meal => tracking.change(tab === "log" ? "daily-logs" : "favorites", meal, true)} />}
-      {tab === "profile" && <section><h2>{session.username}</h2><p>{session.role} workspace</p>
-        <p>{tracking.favorites.length} favorites · {tracking.logs.length} meals today · {custom.length} custom foods</p>
-        <button className="logout-btn" onClick={logout}>Logout</button></section>}
-    </main></>;
+      {tab === "profile" && <>
+        <PageHead kicker={session.role === "admin" ? "Admin account" : "Account"} title={name + "."}>
+          {session.email && <p className="mono">{session.email}</p>}
+        </PageHead>
+        <dl className="stats">
+          <div><dt>Favourites</dt><dd>{tracking.favorites.length}</dd></div>
+          <div><dt>Meals logged today</dt><dd>{tracking.logs.length}</dd></div>
+          <div><dt>Foods you added</dt><dd>{custom.length}</dd></div>
+        </dl>
+        <button className="btn" onClick={logout}>Log out</button>
+      </>}
+    </main>
+    <Toast message={tracking.message} />
+  </div>;
 }
 
 export default function Workspace() {

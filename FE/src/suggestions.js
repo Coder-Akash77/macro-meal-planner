@@ -1,6 +1,7 @@
 import { calculateCombinationTotal, calculateMatchScore, filterByDiet, getFiberPer100g, getServingSizes, selectDiverseMeals } from "./nutrition.js";
 
-export function suggestMeals(foods, target, diet, count) {
+// Every protein/carb/fat/vegetable/fibre combination, portioned and scored, best first.
+export function rankCombinations(foods, target, diet) {
   const eligible = filterByDiet(foods, diet);
   const category = (name, limit) => eligible.filter(food => food.category === name).slice(0, limit);
   const fiberFoods = eligible.filter(food => getFiberPer100g(food) > 0)
@@ -33,5 +34,9 @@ export function suggestMeals(foods, target, diet, count) {
       }
     }
   }
-  return selectDiverseMeals([...candidates.values()].sort((a,b) => b.score - a.score), count);
+  return [...candidates.values()].sort((a,b) => b.score - a.score);
+}
+
+export function suggestMeals(foods, target, diet, count) {
+  return selectDiverseMeals(rankCombinations(foods, target, diet), count);
 }

@@ -1,0 +1,23 @@
+/* MacroMeal design tokens, shared by the landing page (.mm) and the app (.mx). */
+:root {
+  --paper: #eee8dc;
+  --paper-2: #e6dfd0;
+  --paper-3: #f6f2ea;
+  --ink: #1b1a16;
+  --ink-2: #5b5649;
+  --rule: rgba(27, 26, 22, 0.16);
+  --leaf: #1f4d36;
+  --warn: #a23b22;
+  --protein: #b8432a;
+  --carbs: #d29a35;
+  --fat: #6f7c2c;
+  --fiber: #2f5f6e;
+  --serif: "Young Serif", Georgia, serif;
+  --sans: "Familjen Grotesk Variable", "Helvetica Neue", Arial, sans-serif;
+  --mono: "JetBrains Mono", ui-monospace, Menlo, monospace;
+  --pad: clamp(20px, 4.5vw, 64px);
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+html, body { margin: 0; padding: 0; }
+body { background: var(--paper); color: var(--ink); overflow-x: clip; }

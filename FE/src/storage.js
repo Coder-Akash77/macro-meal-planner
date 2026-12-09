@@ -1,6 +1,7 @@
 export function readStored(key, fallback) {
   try {
-    return JSON.parse(localStorage.getItem(key)) ?? fallback;
+    const value = localStorage.getItem(key);
+    return value === null ? fallback : JSON.parse(value) ?? fallback;
   } catch {
     return fallback;
   }
