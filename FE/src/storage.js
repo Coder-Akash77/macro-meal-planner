@@ -5,9 +5,8 @@ export function readStored(key, fallback) {
     return fallback;
   }
 }
-
 const local = ["localhost", "127.0.0.1"].includes(location.hostname);
-const base = import.meta.env.VITE_API_BASE_URL || (local ? "http://127.0.0.1:5000" : "https://macro-meal-planner.onrender.com");
+const base = import.meta.env.VITE_API_BASE_URL || (local ? "http://127.0.0.1:5000" : "https://macro-meal-planner-qr3t.onrender.com");
 
 export async function request(path, { method = "GET", body, token, signal } = {}) {
   const headers = {};
