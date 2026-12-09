@@ -1,202 +1,317 @@
 <div align="center">
 
-# 🥗 MacroMeal
+# MacroMeal
 
-### Hit your macros. Effortlessly.
+**Meals, worked out to the gram.**
 
-**A frontend nutrition planner that works *backwards* from your calorie and macro targets to find real food combinations that fit them.**
+A nutrition planner that works backwards from your calorie and macro targets: it searches real food
+combinations, scores how closely each one fits, and portions a plate that hits your numbers.
 
-![HTML5](https://img.shields.io/badge/HTML5-E34F26?style=flat-square&logo=html5&logoColor=white)
-![CSS3](https://img.shields.io/badge/CSS3-1572B6?style=flat-square&logo=css3&logoColor=white)
-![JavaScript](https://img.shields.io/badge/JavaScript-F7DF1E?style=flat-square&logo=javascript&logoColor=black)
-![JSON](https://img.shields.io/badge/Data-JSON-000000?style=flat-square&logo=json&logoColor=white)
-![Backend](https://img.shields.io/badge/Backend-Express%20%7C%20MongoDB-2F855A?style=flat-square)
-![License](https://img.shields.io/badge/License-Student%20Project-informational?style=flat-square)
+**[Live site → macro-meal-planner-one.vercel.app](https://macro-meal-planner-one.vercel.app/)**
 
-[Overview](#-overview) • [Features](#-features) • [Screenshots](#-app-walkthrough) • [How It Works](#-how-the-matching-engine-works) • [Getting Started](#-getting-started) • [Project Structure](#-project-structure) • [Roadmap](#-roadmap)
+[Open the app](https://macro-meal-planner-one.vercel.app/app) ·
+[API health](https://macro-meal-planner-qr3t.onrender.com/api/health) ·
+[Repository](https://github.com/Coder-Akash77/macro-meal-planner)
+
+![React](https://img.shields.io/badge/React_18-20232A?style=flat-square&logo=react&logoColor=61DAFB)
+![Vite](https://img.shields.io/badge/Vite_6-646CFF?style=flat-square&logo=vite&logoColor=white)
+![three.js](https://img.shields.io/badge/three.js-000000?style=flat-square&logo=threedotjs&logoColor=white)
+![GSAP](https://img.shields.io/badge/GSAP-0AE448?style=flat-square&logo=greensock&logoColor=black)
+![Node.js](https://img.shields.io/badge/Node.js_20-339933?style=flat-square&logo=nodedotjs&logoColor=white)
+![Express](https://img.shields.io/badge/Express-000000?style=flat-square&logo=express&logoColor=white)
+![MongoDB](https://img.shields.io/badge/MongoDB_Atlas-47A248?style=flat-square&logo=mongodb&logoColor=white)
 
 </div>
 
 ---
 
-## 📌 Overview
+## Contents
 
-Most calorie calculators stop at giving you a number. **MacroMeal goes one step further.**
-
-Instead of just telling you *"eat 2,100 kcal a day,"* it takes your calorie and macro targets — protein, carbs, fats, and fiber — and **searches a real food database to find combinations that actually hit those numbers.**
-
-That single design decision turned this from a basic calculator into a genuine **search-and-optimization problem**: given a target vector `(calories, protein, carbs, fat, fiber)`, find the food combination(s) that minimize the distance to it. That's the core engineering challenge this project solves.
-
-> 💡 **In short:** you give MacroMeal the numbers you already know. It works backwards to tell you *what to eat.*
+- [Overview](#overview)
+- [Live deployment](#live-deployment)
+- [Screenshots](#screenshots)
+- [Features](#features)
+- [How the meal search works](#how-the-meal-search-works)
+- [Project structure](#project-structure): what lives in **CE1**, **CE2** and **FE**
+- [Tech stack](#tech-stack)
+- [Getting started](#getting-started)
+- [API reference](#api-reference)
+- [Deployment](#deployment)
+- [Data storage](#data-storage)
+- [Limitations](#limitations)
+- [Authors](#authors)
 
 ---
 
-## ✨ Features
+## Overview
 
-| Feature | Description |
+Most calorie calculators stop at a number. MacroMeal takes the next step: given a target of calories,
+protein, carbs, fat and fibre, it searches a 192-item food catalogue for combinations that land on that
+target, then ranks them by how close they get.
+
+That turns nutrition planning into a search problem: generate candidate meals, portion them, score each
+one against the target vector, and keep the best. The landing page walks through that process in 3D, using
+the same engine the app runs.
+
+---
+
+## Live deployment
+
+| Part | Hosted on | URL |
+|---|---|---|
+| Frontend (`FE/`) | Vercel | https://macro-meal-planner-one.vercel.app |
+| App and login | Vercel | https://macro-meal-planner-one.vercel.app/app |
+| Backend API (`CE2/`) | Render | https://macro-meal-planner-qr3t.onrender.com |
+| API health check | Render | https://macro-meal-planner-qr3t.onrender.com/api/health |
+
+> The backend runs on Render's free plan, so the first request after a quiet period can take 30–60 seconds
+> while the service wakes up.
+
+**Demo admin login** (client-side demo workspace, no backend needed):
+
+```text
+Username: admin
+Password: admin123
+```
+
+Regular users register with an email and password; those accounts, favourites and daily logs are stored in
+MongoDB through the API.
+
+---
+
+## Screenshots
+
+### Landing page: a 3D, scroll-driven walkthrough
+
+The landing page tells the story of one meal. Every number on it is computed live in the browser by the
+real planner engine.
+
+<p align="center"><img src="screenshots/landing-hero.png" alt="Landing page hero with a 3D plate and floating ingredients" width="900"/></p>
+
+| Your targets | The search |
 |---|---|
-| 🧮 **Calorie Calculator** | Converts height, weight, activity level, meals/day and goal into daily calorie & macro targets |
-| 🍽️ **Smart Meal Planner** | Runs a combinatorial search across the food database and ranks results by closeness to your target |
-| ✏️ **Editable Meal Suggestions** | Add, remove, replace, and resize foods; see live nutrition and target matching, then save edits locally |
-| 🥦 **Food Database** | 190 foods, browsable and filterable by diet type and category |
-| ⭐ **Favorites** | Save meal combinations you like and reuse them instantly |
-| 📆 **Daily Log** | Track meals by date; authenticated user logs persist in MongoDB Atlas |
-| 🔐 **Role-Based Access** | Separate User and Admin workspaces from a single login flow |
-| 🛠️ **Admin Mode** | Add custom foods to the database — instantly available to the planner |
-| 🔐 **Persistent backend** | Express APIs, JWT authentication, and MongoDB Atlas persistence for accounts, meals, favorites, and daily logs |
+| <img src="screenshots/landing-targets.png" alt="Interactive targets with a macro ring around the plate" width="440"/> | <img src="screenshots/landing-search.png" alt="Search chapter showing the match score climbing" width="440"/> |
+| Drag your weight and pick a goal; the ring around the plate shows where one meal's calories come from. | Scroll through real ranked combinations while the score climbs to the best match. |
+
+| The plate | The pantry |
+|---|---|
+| <img src="screenshots/landing-plate.png" alt="Final plate with gram labels and target table" width="440"/> | <img src="screenshots/landing-pantry.png" alt="192 foods as a 3D bar chart by category" width="440"/> |
+| The winning meal, labelled in grams, against your per-meal targets. | All 192 foods drop into a 3D bar chart; hover a block to read its values. |
+
+### The app
+
+| Login | Today |
+|---|---|
+| <img src="screenshots/login.png" alt="Login page with 3D plate" width="440"/> | <img src="screenshots/home.png" alt="Today dashboard with progress against daily targets" width="440"/> |
+
+| Calculator | Planner with live 3D preview |
+|---|---|
+| <img src="screenshots/calorie-calculator.png" alt="Calorie calculator" width="440"/> | <img src="screenshots/meal-planner.png" alt="Meal planner with 3D plate preview" width="440"/> |
+
+| Food database | Mobile |
+|---|---|
+| <img src="screenshots/food-database.png" alt="Food database table with filters" width="440"/> | <img src="screenshots/mobile-landing.png" alt="Landing page on a phone" width="220"/> |
 
 ---
 
-## 🖼️ App Walkthrough
+## Features
 
-### 1️⃣ Login & Role Selection
-
-Users choose their workspace — **User** or **Admin** — before entering the planner. This keeps the day-to-day experience simple while still supporting admin tooling inside the same project.
-
-<p align="center">
-  <img src="CE1/frontend/assets/Screenshot 2026-08-25 163926.png" alt="Login screen" width="800"/>
-</p>
-
----
-
-### 2️⃣ Landing Page
-
-A quick snapshot of what the app offers — database size, match tolerance, and the core search approach — right on the homepage.
-
-<p align="center">
-  <img src="CE1/frontend/assets/Screenshot 2026-08-25 163938.png" alt="Landing page" width="800"/>
-</p>
+| Feature | What it does |
+|---|---|
+| **Calorie calculator** | Turns height, weight, activity, goal and meals per day into daily calories, protein, carbs, fat and fibre, plus a per-meal split and a suggested day of meals. |
+| **Meal planner** | Finds the five best food combinations for one meal's target. Each meal can be edited (swap foods, change grams, add or remove items), and a 3D plate preview rebuilds as you edit. |
+| **Today dashboard** | Shows what you've logged today against your daily targets. |
+| **Food database** | 192 foods with per-100 g values from USDA FoodData Central; search plus diet and category filters. |
+| **Favourites and daily log** | Save meals and log what you eat; stored per user in MongoDB. |
+| **Accounts** | Registration and login with hashed passwords and JWT-protected API routes. |
+| **Admin workspace** | Add or remove foods (stored locally) and restore the original catalogue. |
+| **3D landing page** | Scroll-driven three.js scene, choreographed with GSAP, that runs the real engine live. |
+| **Accessibility** | Keyboard-usable controls, visible focus states, and a reduced-motion mode that turns off smooth scrolling and idle animation. |
 
 ---
 
-### 3️⃣ Calorie Calculator
+## How the meal search works
 
-Body metrics and a goal go in; a daily calorie and macro starting point comes out — the foundation the meal planner builds on.
-
-<p align="center">
-  <img src="CE1/frontend/assets/Screenshot 2026-08-25 163948.png" alt="Calorie calculator" width="800"/>
-</p>
-
-**Supported goals:** Fat loss · Muscle build · Maintenance · Weight gain
-> ⚠️ Intended as a planning tool, not medical advice.
-
----
-
-### 4️⃣ Food Database
-
-A clean, dashboard-style browser for all 190 foods — searchable, filterable by diet and category, with an at-a-glance nutrition snapshot.
-
-<p align="center">
-  <img src="CE1/frontend/assets/Screenshot 2026-08-25 163958.png" alt="Food database" width="800"/>
-</p>
-
----
-
-## ⚙️ How the Matching Engine Works
-
-The Meal Planner is the heart of the project. Here's the pipeline:
+The engine lives in `FE/src/nutrition.js` and `FE/src/suggestions.js` and runs entirely in the browser
+(about 30 ms per search).
 
 ```
-User Targets (kcal, protein, carbs, fat, fiber)
-        │
-        ▼
-Generate candidate food combinations (predefined serving sizes)
-        │
-        ▼
-Compute nutrition totals for each combination
-        │
-        ▼
-Score each combination against the target
-        │
-        ▼
-Rank by closeness → return best matches
+Daily targets (calculator)  ──►  per-meal target: kcal, protein, carbs, fat, fibre
+                                        │
+                                        ▼
+       Candidates: protein × carb × fat × vegetable × fibre source
+       (first 7 proteins, 5 carbs, 4 fats, 4 vegetables, 3 highest-fibre foods,
+        after the diet filter; duplicate combinations removed)
+                                        │
+                                        ▼
+       Portion each food at a typical serving, then scale the whole meal toward
+       the calorie target (0.5×–2.5×, rounded to 5 g steps)
+                                        │
+                                        ▼
+       Score = 100 × (1 − weighted relative error)
+       weights: protein 25% · carbs 25% · fat 20% · calories 15% · fibre 15%
+                                        │
+                                        ▼
+       Rank best first; for a multi-meal day, penalise repeated foods so the
+       meals don't all share one protein
 ```
 
-**Scoring logic:**
-- ✅ Calorie tolerance: **±5%**
-- ✅ Macro tolerance: **±10%**
-- ✅ Protein, carbs, and fat are **weighted more heavily** than calories and fiber — so the planner optimizes for actual macro accuracy, not just hitting a calorie number.
+- Calories are computed from macros (4 kcal/g protein and carbs, 9 kcal/g fat, 2 kcal/g fibre).
+- Fibre is estimated by food type, because the catalogue does not include fibre values.
+- In the planner, a nutrient counts as "on target" within ±5% for calories and ±10% for macros.
 
-Rather than dumping every possible combination on the user, MacroMeal surfaces only the closest matches — turning a huge search space into a short, usable list.
-
-Suggested meals can be customized independently. Food quantities use grams, matching the database's per-100g nutrition values. Changes update the meal's score and target feedback immediately; the original suggestion remains available to restore. Calories are calculated from macros and fiber is marked as estimated because the current food database does not provide fiber values. Customized meal plans and meal-slot selections are stored in browser local storage. For signed-in users, favorites and daily logs are stored in MongoDB Atlas through authenticated APIs.
+> These figures are estimates for planning, not medical advice.
 
 ---
 
-## 🧰 Tech Stack
+## Project structure
 
-<div align="center">
+The repository holds three stages of the project side by side.
+
+| Folder | What it is | Role today |
+|---|---|---|
+| **`CE1/`** | **First complete version.** Vanilla HTML/CSS/JavaScript frontend plus the original Express + MongoDB backend, preserved from commit `e592b3f` (the last commit before the move to React). | Reference and coursework evaluation; runs on its own. |
+| **`CE2/`** | **The backend as a standalone API.** CE1's backend reorganised into an API-only Express service (no frontend files), with stricter date validation for daily logs, an immutable meal owner, CORS for the Vercel frontend and Render health checks. | **Live backend** on Render. |
+| **`FE/`** | **The current frontend.** React 18 + Vite rewrite of the app, with a 3D scroll-driven landing page (three.js, GSAP, Lenis, anime.js) and a redesigned workspace. | **Live frontend** on Vercel. |
+
+```text
+macro-meal-planner/
+├── README.md
+├── render.yaml                  # Render blueprint for the CE2 backend service
+├── screenshots/                 # Images used in this README
+│
+├── CE1/                         # Stage 1: vanilla JS app + original backend (snapshot of e592b3f)
+│   ├── frontend/
+│   │   ├── index.html           # Landing page
+│   │   ├── app.html             # Login + workspace (single page, tab navigation)
+│   │   ├── landing.css, style.css
+│   │   ├── data/foods.json      # Food catalogue
+│   │   ├── assets/              # Logo and original screenshots
+│   │   └── scripts/
+│   │       ├── app-init.js, app-core.js, navigation.js, config.js
+│   │       ├── auth.js              # Login / register against the API
+│   │       ├── calorie-calculator.js
+│   │       ├── nutrition.js         # Nutrition maths and match scoring
+│   │       ├── meal-planner.js, meal-planner-events.js
+│   │       ├── food-data.js, food-database.js
+│   │       ├── meal-tracking.js     # Favourites and daily log
+│   │       └── admin.js             # Admin food management
+│   └── backend/                 # Original Express API (same layout as CE2 below)
+│
+├── CE2/                         # Stage 2: standalone Express API (deployed)
+│   ├── server.js                # App setup, MongoDB connection, health/status routes
+│   ├── routes/                  # auth, meals, favorites, daily-logs, foods
+│   ├── controllers/             # Request handlers for each route group
+│   ├── models/                  # Mongoose schemas: User, Meal, Favorite, LoggedMeal
+│   ├── middleware/
+│   │   ├── authMiddleware.js    # JWT verification
+│   │   └── corsOptions.js       # Allowed frontend origins
+│   ├── services/usdaService.js  # USDA FoodData Central search
+│   ├── test/                    # node:test suites (auth, CORS, DB availability)
+│   ├── .env.example
+│   └── package.json
+│
+└── FE/                          # Stage 3: React + Vite frontend (deployed)
+    ├── index.html
+    ├── vite.config.js
+    ├── vercel.json              # SPA rewrites (asset requests excluded)
+    ├── data/foods.json          # 192-food catalogue used by the planner
+    ├── public/assets/           # Logo and static images
+    └── src/
+        ├── main.jsx             # Entry: fonts + design tokens
+        ├── App.jsx              # Chooses the landing page or the app by URL (/ vs /app)
+        ├── theme.css            # Shared colours, type and spacing
+        ├── ui.jsx               # Shared UI: count-up numbers, segmented controls, 3D plate panel
+        │
+        ├── LandingPage.jsx      # Scroll-driven landing page (GSAP timeline, Lenis, anime.js)
+        ├── landing/
+        │   ├── world.js         # three.js scene: plate, macro dial, pantry chart, camera rig
+        │   ├── food3d.js        # Procedural 3D models for every food in the catalogue
+        │   └── landing.css
+        │
+        ├── Workspace.jsx        # App shell: session, tabs, toast messages
+        ├── app.css              # App styles
+        ├── Login.jsx            # Login / register / demo admin, with 3D plate
+        ├── Home.jsx             # "Today": progress against daily targets
+        ├── Calculator.jsx       # Daily targets and a suggested day of meals
+        ├── Planner.jsx          # Ranked meals, editing, live 3D preview
+        ├── FoodDatabase.jsx     # Food table, filters, admin add/remove
+        ├── Meals.jsx            # Totals, progress bars, favourites and log lists
+        │
+        ├── nutrition.js         # Targets, nutrition maths, scoring, diversity selection
+        ├── suggestions.js       # Candidate generation and ranking
+        ├── storage.js           # API client and localStorage helpers
+        └── useTracking.js       # Favourites and daily log (API, or localStorage for admin)
+```
+
+---
+
+## Tech stack
 
 | Layer | Technology |
 |---|---|
-| Structure | HTML5 |
-| Styling | CSS3, Google Fonts |
-| Frontend | Vanilla JavaScript (CE1), React and Vite (FE) |
-| Data | JSON (`data/foods.json`) |
-| Frontend persistence | `localStorage` for UI preferences and admin-only demo data; MongoDB Atlas for authenticated account data |
-| Backend | Node.js, Express, Mongoose |
-| Authentication | bcryptjs + JWT |
-| External food search | USDA FoodData Central API (backend endpoint) |
-
-</div>
-
-The meal-planning algorithm and built-in food catalog run in the browser. Account data, saved meals, favorites, and daily logs use the Express backend and MongoDB Atlas when a user is signed in.
+| Frontend (FE) | React 18, Vite 6 |
+| 3D and motion | three.js, GSAP + ScrollTrigger, Lenis (smooth scroll), anime.js |
+| Typography | Young Serif, Familjen Grotesk, JetBrains Mono (self-hosted via Fontsource) |
+| Frontend (CE1) | HTML5, CSS3, vanilla JavaScript |
+| Backend (CE2) | Node.js 20+, Express 4, Mongoose 8 |
+| Database | MongoDB Atlas |
+| Auth | bcryptjs password hashing, JSON Web Tokens |
+| Food data | USDA FoodData Central (bundled catalogue + optional search endpoint) |
+| Hosting | Vercel (frontend), Render (backend) |
 
 ---
 
-## 🚀 Getting Started
+## Getting started
 
-### Requirements
-- Node.js (LTS recommended) and npm
-- MongoDB Atlas database/connection URI
-- VS Code Live Server extension (or another static frontend server)
+### Prerequisites
 
-### Run CE1 independently
+- **Node.js 20 or newer** and npm
+- A **MongoDB Atlas** connection string (needed for accounts, favourites and logs)
+- Optional: a free **USDA FoodData Central API key**, for the `/api/foods/search` endpoint
 
-CE1 contains the frontend and backend from commit e592b3f, the parent of the first React setup commit. In CE1/backend, install dependencies with npm ci, copy .env.example to .env, and configure your database URI, JWT secret and USDA key. Run npm start. Serve CE1/frontend on localhost port 5500 (for example, from that folder run python -m http.server 5500). Open http://localhost:5500/. CE1 and CE2 both default to API port 5000, so run one API at a time.
-
-### 1. Configure the backend
-
-Open a terminal in `CE2/` and install dependencies:
+### 1. Clone
 
 ```bash
-npm install
+git clone https://github.com/Coder-Akash77/macro-meal-planner.git
+cd macro-meal-planner
 ```
 
-Copy `.env.example` to `.env`, then fill in your own values. Never commit `.env`.
+### 2. Run the backend (CE2)
+
+```bash
+cd CE2
+npm install
+cp .env.example .env        # on Windows: copy .env.example .env
+```
+
+Fill in `CE2/.env` (never commit this file):
 
 ```env
 PORT=5000
-FRONTEND_ORIGIN=https://macro-meal-planner-3.onrender.com
-USDA_API_KEY=your_usda_fooddata_central_api_key
-MONGODB_URI=your_mongodb_atlas_connection_string
-JWT_SECRET=your_long_random_secret
+FRONTEND_ORIGIN=http://localhost:5173
+MONGODB_URI=mongodb+srv://USER:PASSWORD@CLUSTER.mongodb.net/macromeal?retryWrites=true&w=majority
+JWT_SECRET=a_long_random_string
+USDA_API_KEY=your_usda_key            # optional
 ```
-
-Start the API locally:
 
 ```bash
-npm run dev
+npm run dev       # development, restarts on change (nodemon)
+# or
+npm start         # plain node
 ```
 
-Check `http://localhost:5000/api/health` and `http://localhost:5000/api/db/status`.
+Check it's up: http://localhost:5000/api/health and http://localhost:5000/api/db/status.
 
-| CE2 endpoint | Methods | Access |
-|---|---|---|
-| `/`, `/api/health`, `/api/db/status` | GET | Public |
-| `/api/auth/register`, `/api/auth/login` | POST | Public |
-| `/api/auth/me` | GET | Bearer token |
-| `/api/foods/search?q=rice` | GET | Public, requires a server-side USDA key |
-| `/api/meals` | GET, POST | Bearer token |
-| `/api/meals/:id` | GET, PUT, DELETE | Meal owner |
-| `/api/favorites` | GET, POST | Bearer token |
-| `/api/favorites/:id` | DELETE | Favorite owner |
-| `/api/daily-logs` | POST, GET with optional `?date=YYYY-MM-DD` | Bearer token |
-| `/api/daily-logs/:id` | DELETE | Log owner |
+Run the backend tests:
 
-### 2. Start the frontend locally
+```bash
+npm test
+```
 
-In a separate terminal, start the Vite frontend:
+### 3. Run the frontend (FE)
+
+In a second terminal:
 
 ```bash
 cd FE
@@ -204,130 +319,131 @@ npm install
 npm run dev
 ```
 
-Open the URL Vite prints (usually `http://localhost:5173/`) to view the landing page. Open `/app` on that URL to use the app login. Do not use VS Code Live Server's **Go Live** for this Vite/React frontend; it does not compile the React entry point. The frontend uses `http://127.0.0.1:5000` for local hosts and the backend URL configured in `FE/src/storage.js` otherwise.
+- Landing page: http://localhost:5173/
+- App and login: http://localhost:5173/app
 
-### 3. Deploy separate Render services
+On `localhost` the frontend calls the API at `http://127.0.0.1:5000`. Anywhere else it uses the deployed
+Render API, unless you set `VITE_API_BASE_URL` (the backend origin, without `/api`) before building.
 
-The root `render.yaml` defines both services on branch `08-12-26`. Sync it as a Render Blueprint, or apply the settings below to the existing services in the dashboard. For services created before the folder reorganization, change the previous `backend` and `frontend` root directories to `CE2` and `FE`.
+Other scripts:
 
-**Backend Web Service**
-- Root Directory: `CE2`
-- Build Command: `npm ci --omit=dev`
-- Start Command: `npm start`
-- Health Check Path: `/api/health`
-- Environment variables: `FRONTEND_ORIGIN=https://macro-meal-planner-3.onrender.com`, `MONGODB_URI`, and `JWT_SECRET`. Add `USDA_API_KEY` if USDA search is used.
-
-**Frontend Static Site**
-- Root Directory: `FE`
-- Build Command: `npm ci && npm run build`
-- Publish Directory: `dist`
-- Rewrite `/*` to `/index.html` for direct visits to React routes.
-
-Use the actual public service URLs shown in Render. Set `VITE_API_BASE_URL` on the frontend to the backend origin (without `/api`), and `FRONTEND_ORIGIN` on the backend to the frontend origin. Rebuild the static site after changing its API origin because Vite embeds this value at build time.
-
-The backend service is API-only: its root URL returns service information, and `/api/health` is the health check. Open the Render Static Site URL to use the website; do not expect the backend URL to serve the frontend.
-
-### 4. Test the core user flow
-
-1. Register with a new email and log in.
-2. Generate meal suggestions and save one to Favorites.
-3. Log a meal to Today's Log.
-4. Refresh the page and verify both still appear.
-5. In MongoDB, check the `users`, `favorites`, and `loggedmeals` collections. The separate meal CRUD API writes to `meals`.
-6. Remove a favorite/logged meal and verify the corresponding document is deleted.
-7. Log out and verify protected API requests are rejected without a valid token.
-
-### Demo Admin Login
-
-```text
-Username: admin
-Password: admin123
+```bash
+npm run build     # production build into FE/dist
+npm run preview   # serve the production build locally
 ```
 
-This remains a frontend demo/admin workspace. Real user registration and login use the backend. Do not use the demo admin credentials as a production security mechanism.
+> Use `npm run dev`, not VS Code Live Server: the React entry point has to be compiled by Vite.
+
+### 4. Run CE1 (optional, the original version)
+
+```bash
+cd CE1/backend
+npm ci
+cp .env.example .env      # same variables as CE2
+npm start                 # API on port 5000
+
+# in another terminal
+cd CE1/frontend
+python -m http.server 5500
+```
+
+Open http://localhost:5500/. CE1 and CE2 both use port 5000, so run one backend at a time.
+
+### 5. Try the main flow
+
+1. Open `/app`, choose **Create an account**, register, then log in.
+2. **Calculator:** enter your details and press **Calculate**, then **Plan meals with these targets**.
+3. **Planner:** press **Find meals**, hover the cards to see each plate in 3D, edit one, then **Log meal**
+   and **Save favourite**.
+4. **Today** shows your logged total against your targets; **Favourites** and **Log** list what you saved.
+5. Refresh the page: favourites and logs reload from MongoDB.
 
 ---
 
-## 📁 Project Structure
+## API reference
 
-```text
-MacroMeal/
-├── CE1/                  # Last vanilla version, from e592b3f
-│   ├── frontend/         # Landing page, app.html, scripts, styles and catalog
-│   └── backend/          # Matching storage API and tests
-├── CE2/                  # Current Express API
-│   ├── server.js
-│   ├── controllers/
-│   ├── middleware/
-│   ├── models/
-│   ├── routes/
-│   ├── services/
-│   └── test/
-└── FE/                   # Current React frontend
-    ├── src/
-    ├── public/assets/
-    └── data/foods.json
-```
+Base URL: `http://localhost:5000` locally, `https://macro-meal-planner-qr3t.onrender.com` in production.
+Protected routes need `Authorization: Bearer <token>` from login.
+
+| Endpoint | Methods | Access |
+|---|---|---|
+| `/`, `/api/health`, `/api/db/status` | GET | Public |
+| `/api/auth/register`, `/api/auth/login` | POST | Public |
+| `/api/auth/me` | GET | Bearer token |
+| `/api/foods/search?q=rice` | GET | Public; needs `USDA_API_KEY` on the server |
+| `/api/meals` | GET, POST | Bearer token |
+| `/api/meals/:id` | GET, PUT, DELETE | Meal owner |
+| `/api/favorites` | GET, POST | Bearer token |
+| `/api/favorites/:id` | DELETE | Favourite owner |
+| `/api/daily-logs` | GET (`?date=YYYY-MM-DD`), POST | Bearer token |
+| `/api/daily-logs/:id` | DELETE | Log owner |
 
 ---
 
-## 💾 Data Storage
+## Deployment
 
-| Source | Purpose |
+### Frontend on Vercel
+
+| Setting | Value |
 |---|---|
-| `data/foods.json` | Built-in food nutrition catalog used by the meal planner |
-| `localStorage` | UI/session token, meal-plan draft, and local admin/demo preferences |
-| MongoDB `users` | Registered user accounts (passwords are hashed) |
-| MongoDB `meals` | User-owned saved meal documents |
-| MongoDB `favorites` | User-owned reusable favorite combinations |
-| MongoDB `loggedmeals` | User-owned meals logged by date |
+| Root directory | `FE` |
+| Framework preset | Vite |
+| Build command | `npm run build` |
+| Output directory | `dist` |
+| Environment (optional) | `VITE_API_BASE_URL=https://your-backend.onrender.com` |
 
-Favorites and daily logs are protected by JWT middleware and scoped to the authenticated user. The frontend requests the current day's logs from the backend; the historical records remain in MongoDB.
+`FE/vercel.json` rewrites page routes such as `/app` to `index.html` but leaves `/assets/*` alone, so a
+missing file returns a real 404 instead of HTML. Pushing to `main` redeploys automatically.
 
----
+> **Note for contributors:** `App.jsx` loads the landing page and the app through two separate `lazy()`
+> imports. Keep them separate: with a single `cond ? import(a) : import(b)`, Vite's production build
+> attaches only one page's CSS, and the app renders unstyled after login.
 
-## 🧱 Current Limitations
+### Backend on Render
 
-- The meal suggestion algorithm uses the bundled `data/foods.json` dataset; the USDA search endpoint is separate and should be tested if external food search is required in the UI.
-- The demo admin login is client-side and is not suitable for production use.
-- Nutrition values and recommendations are estimates, not medical advice.
-- The project has not been security-audited for production deployment.
+`render.yaml` defines the API as a Render Blueprint:
 
----
+| Setting | Value |
+|---|---|
+| Root directory | `CE2` |
+| Build command | `npm ci --omit=dev` |
+| Start command | `npm start` |
+| Health check | `/api/health` |
+| Environment | `MONGODB_URI`, `JWT_SECRET`, `FRONTEND_ORIGIN` (the Vercel URL), optional `USDA_API_KEY` |
 
-## 🗺️ Roadmap
-
-- [x] Express backend and MongoDB Atlas persistence
-- [x] Real user registration/login with JWT authentication
-- [x] Cloud-persisted favorites and daily meal logs
-- [ ] Improved recommendation algorithm
-- [ ] Richer nutrition data (micronutrients)
-- [ ] Weekly meal planning
-- [ ] Auto-generated shopping lists
-- [ ] Custom calorie/macro presets
-- [ ] Mobile-first redesign
-- [ ] Third-party nutrition API integration
+If you deploy the frontend somewhere new, add its origin to `FRONTEND_ORIGIN` (comma-separated values are
+allowed) so CORS accepts it.
 
 ---
 
-## 💭 Why This Project
+## Data storage
 
-Calorie calculators are everywhere. What's missing is the *next step* — turning a target number into an actual plate of food.
-
-MacroMeal reframes nutrition planning as a **search and optimization problem**: given a target vector, find the closest achievable combination from a real dataset. Building that pipeline — from candidate generation, to scoring, to ranking, to a usable UI — was the real goal of this project, alongside a from-scratch frontend built without any framework.
+| Where | What |
+|---|---|
+| `FE/data/foods.json` | Built-in food catalogue (per-100 g values) used by the planner |
+| Browser `localStorage` | Login session and token, planner draft, calculator inputs and daily targets, admin's custom and removed foods, admin's demo favourites and logs |
+| MongoDB `users` | Registered accounts (passwords hashed with bcrypt) |
+| MongoDB `favorites` | Each user's saved meals |
+| MongoDB `loggedmeals` | Each user's logged meals, by date |
+| MongoDB `meals` | Saved meal documents from the meals CRUD API |
 
 ---
 
-## ⚕️ Disclaimer
+## Limitations
 
-MacroMeal is intended for **general nutrition planning and educational purposes only**. All calorie and macro recommendations are estimates and should not be treated as medical or dietary advice.
+- The planner searches the bundled catalogue only; the USDA search endpoint isn't wired into the UI yet.
+- The demo admin login is checked in the browser. It's for demonstration, not real security.
+- Fibre values are estimated by food type.
+- Foods added by an admin are stored in that browser only.
+- The project has not had a production security audit.
 
 ---
 
-## 👥 Authors
+## Authors
 
 **Akash Anand** · **Bhavya Singla** · **Aayush Madan**
 
-*Built as a personal/student project while exploring frontend development, JavaScript logic, and nutrition-based recommendation systems.*
+Built as a student project exploring frontend engineering, search-and-ranking logic and nutrition planning.
 
-</div>
+> **Disclaimer:** MacroMeal is for general planning and education. Calorie and macro figures are estimates
+> and are not medical or dietary advice.

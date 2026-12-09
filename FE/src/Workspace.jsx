@@ -18,14 +18,15 @@ const deletedKey = "macro-meal-deleted-food-ids";
 const today = () => new Date().toISOString().slice(0, 10);
 
 function Toast({ message }) {
-  const [shown, setShown] = useState(message);
+  // Keep the text while the toast fades out; only the "on" class goes away.
+  const [on, setOn] = useState(false);
   useEffect(() => {
     if (!message) return;
-    setShown(message);
-    const timer = setTimeout(() => setShown(""), 4200);
+    setOn(true);
+    const timer = setTimeout(() => setOn(false), 4200);
     return () => clearTimeout(timer);
   }, [message]);
-  return <p role="status" className={"toast" + (shown ? " on" : "")}>{shown}</p>;
+  return <p role="status" className={"toast" + (on ? " on" : "")}>{message}</p>;
 }
 
 function Dashboard({ session, logout }) {

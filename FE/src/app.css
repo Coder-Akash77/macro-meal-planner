@@ -218,14 +218,15 @@
 
 /* ---- toast ---- */
 .toast {
+  visibility: hidden;
   position: fixed; left: var(--pad); bottom: 24px; z-index: 30;
   margin: 0 !important; padding: 12px 16px;
   background: var(--ink); color: var(--paper);
   font-size: 14px;
   opacity: 0; transform: translateY(12px); pointer-events: none;
-  transition: opacity 0.3s, transform 0.3s;
+  transition: opacity 0.3s, transform 0.3s, visibility 0s 0.3s;
 }
-.toast.on { opacity: 1; transform: none; }
+.toast.on { opacity: 1; transform: none; visibility: visible; transition-delay: 0s; }
 
 /* ---- login ---- */
 .login { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); min-height: 100vh; }
