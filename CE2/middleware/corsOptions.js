@@ -1,4 +1,5 @@
 const PRODUCTION_FRONTEND_ORIGIN = 'https://macro-meal-planner-3.onrender.com';
+const VERCEL_FRONTEND_ORIGIN = 'https://macro-meal-planner-one.vercel.app';
 const DEVELOPMENT_FRONTEND_ORIGINS = [
   'http://localhost:5500',
   'http://127.0.0.1:5500',
@@ -21,6 +22,7 @@ function createCorsOptions(env = process.env) {
     .filter(Boolean);
   const allowedOrigins = new Set([
     PRODUCTION_FRONTEND_ORIGIN,
+    VERCEL_FRONTEND_ORIGIN,
     ...DEVELOPMENT_FRONTEND_ORIGINS,
     ...configuredOrigins,
   ]);

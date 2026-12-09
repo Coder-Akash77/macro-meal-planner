@@ -37,6 +37,25 @@ test('allows the production origin when the configured origin is local', async (
   assert.deepEqual(await response.json(), { status: 'ok' });
 });
 
+test('allows the Vercel frontend origin, including its preflight request', async () => {
+  const origin = 'https://macro-meal-planner-one.vercel.app';
+
+  const response = await fetch(`${baseUrl}/api/test`, { headers: { Origin: origin } });
+  assert.equal(response.headers.get('access-control-allow-origin'), origin);
+
+  const preflight = await fetch(`${baseUrl}/api/test`, {
+    method: 'OPTIONS',
+    headers: {
+      Origin: origin,
+      'Access-Control-Request-Method': 'POST',
+      'Access-Control-Request-Headers': 'authorization,content-type',
+    },
+  });
+  assert.equal(preflight.status, 204);
+  assert.equal(preflight.headers.get('access-control-allow-origin'), origin);
+  assert.equal(preflight.headers.get('access-control-allow-credentials'), null);
+});
+
 test('allows Live Server and Vite local development origins', async () => {
   for (const origin of [
     'http://localhost:5500',
