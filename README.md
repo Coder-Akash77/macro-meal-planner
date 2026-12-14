@@ -60,9 +60,8 @@ the same engine the app runs.
 | Part | Hosted on | URL |
 |---|---|---|
 | Frontend (`FE/`) | Vercel | https://macro-meal-planner-one.vercel.app |
-| App and login | Vercel | https://macro-meal-planner-one.vercel.app/app |
 | Backend API (`CE2/`) | Render | https://macro-meal-planner-qr3t.onrender.com |
-| API health check | Render | https://macro-meal-planner-qr3t.onrender.com/api/health |
+| FRONTEND_ORIGIN (`CE1/`) = | http://localhost:5173 |
 
 > The backend runs on Render's free plan, so the first request after a quiet period can take 30–60 seconds
 > while the service wakes up.
@@ -427,15 +426,6 @@ allowed) so CORS accepts it.
 | MongoDB `loggedmeals` | Each user's logged meals, by date |
 | MongoDB `meals` | Saved meal documents from the meals CRUD API |
 
----
-
-## Limitations
-
-- The planner searches the bundled catalogue only; the USDA search endpoint isn't wired into the UI yet.
-- The demo admin login is checked in the browser. It's for demonstration, not real security.
-- Fibre values are estimated by food type.
-- Foods added by an admin are stored in that browser only.
-- The project has not had a production security audit.
 
 ---
 
