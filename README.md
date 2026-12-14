@@ -38,7 +38,6 @@ combinations, scores how closely each one fits, and portions a plate that hits y
 - [API reference](#api-reference)
 - [Deployment](#deployment)
 - [Data storage](#data-storage)
-- [Limitations](#limitations)
 - [Authors](#authors)
 
 ---
@@ -61,10 +60,7 @@ the same engine the app runs.
 |---|---|---|
 | Frontend (`FE/`) | Vercel | https://macro-meal-planner-one.vercel.app |
 | Backend API (`CE2/`) | Render | https://macro-meal-planner-qr3t.onrender.com |
-| FRONTEND_ORIGIN (`CE1/`) = | http://localhost:5173 |
-
-> The backend runs on Render's free plan, so the first request after a quiet period can take 30–60 seconds
-> while the service wakes up.
+| `FRONTEND_ORIGIN` (`CE1/`) | Local development (not deployed) | http://localhost:5173 |
 
 **Demo admin login** (client-side demo workspace, no backend needed):
 
